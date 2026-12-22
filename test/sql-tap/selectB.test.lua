@@ -169,35 +169,6 @@ for ii = 1, 2, 1 do
   ]], [[
     SELECT a FROM t1 UNION ALL SELECT d FROM t2 LIMIT 2
   ]], { 2.0, 8.0})
-    -- MUST_WORK_TEST
-    if (0 > 0) then
-        -- An ORDER BY in a compound subqueries defeats flattening.  Ticket #3773
-        test_transform("selectB-"..ii..".13", [[
-       SELECT * FROM (SELECT a FROM t1 UNION ALL SELECT d FROM t2 ORDER BY a ASC)
-     ]], [[
-       SELECT a FROM t1 UNION ALL SELECT d FROM t2 ORDER BY 1 ASC
-     ]], "2 3 8 12 14 21")
-        test_transform("selectB-"..ii..".14", [[
-      SELECT * FROM (SELECT a FROM t1 UNION ALL SELECT d FROM t2 ORDER BY a DESC)
-     ]], [[
-      SELECT a FROM t1 UNION ALL SELECT d FROM t2 ORDER BY 1 DESC
-     ]], "21 14 12 8 3 2")
-        test_transform("selectB-"..ii..".14", [[
-       SELECT * FROM (
-         SELECT a FROM t1 UNION ALL SELECT d FROM t2 ORDER BY a DESC
-       ) LIMIT 2 OFFSET 2
-     ]], [[
-       SELECT a FROM t1 UNION ALL SELECT d FROM t2 ORDER BY 1 DESC
-        LIMIT 2 OFFSET 2
-     ]], "12 8")
-        test_transform("selectB-"..ii..".15", [[
-       SELECT * FROM (
-         SELECT a, b FROM t1 UNION ALL SELECT d, e FROM t2 ORDER BY a ASC, e DESC
-      )
-     ]], [[
-       SELECT a, b FROM t1 UNION ALL SELECT d, e FROM t2 ORDER BY a ASC, e DESC
-     ]], "2 4 3 6 8 10 12 15 14 16 21 24")
-    end
 end
 test:do_execsql_test(
     "selectB-3.0",

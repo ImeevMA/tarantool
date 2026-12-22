@@ -227,13 +227,7 @@ test:do_execsql_test(
 -- Insert a couple of strings.
 local string10 = "abcdefghij"
 local string500 = string.rep(string10, 50)
--- MUST_WORK_TEST disabled because in is somewhy very slow
-local string500000
-if 0>0 then
-    string500000 = string.rep(string10, 50000)
-else
-    string500000 = string.rep(string10, 5000)
-end
+local string500000 = string.rep(string10, 5000)
 
 test:do_test(
     "types-2.4.1",

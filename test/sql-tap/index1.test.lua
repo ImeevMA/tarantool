@@ -565,37 +565,6 @@ test:do_execsql_test(
         -- </index-10.8>
     })
 
--- integrity_check index-10.9
--- Automatically create an index when we specify a primary key.
---
--- Tarantool: WITHOUT ROWID is by default, so search count is less
--- by one. Expected result changed {0.1 2} -> {0.1 1}
--- MUST_WORK_TEST uses internal variables (sql_search_count)
-if 0>0 then
-test:do_test(
-    "index-11.1",
-    function()
-        test:execsql [[
-            CREATE TABLE t3(
-              a text,
-              b int,
-              c NUMBER,
-              PRIMARY KEY(b)
-            );
-        ]]
-        for i = 1, 50, 1 do
-            test:execsql(string.format("INSERT INTO t3 VALUES('x%sx',%s,0.%s)", i, i, i))
-        end
-        -- Legacy from the original code. Must be replaced with analogue
-        -- functions from box.
-        local X = nil
-        return X(381, "X!cmd", [=[["concat",[["execsql","SELECT c FROM t3 WHERE b==10"]],["sql_search_count"]]]=])
-    end, {
-        -- <index-11.1>
-        0.1, 1
-        -- </index-11.1>
-    })
-end
 
 test:do_execsql_test(
     "index-12.1",
@@ -993,23 +962,6 @@ test:do_catchsql_test(
         -- </index-21.1>
     })
 
--- MUST_WORK_TEST different schemas not supported
-if (0 > 0)
- then
-    test:do_catchsql_test(
-        "index-21.2",
-        [[
-            CREATE TABLE t6(x  INT primary key);
-            INSERT INTO temp.t6 values(1),(5),(9);
-            CREATE INDEX temp.i21 ON t6(x);
-            SELECT x FROM t6 ORDER BY x DESC;
-        ]], {
-            -- <index-21.2>
-            0, {9, 5, 1}
-            -- </index-21.2>
-        })
-
-end
 
 test:do_test(
     "index-22.1.0",

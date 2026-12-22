@@ -741,32 +741,6 @@ test:do_eqp_test("7.1", "SELECT COUNT(*) FROM T1;", {
 test:do_eqp_test("7.2", "SELECT COUNT(*) FROM T2;", {
     {0, 0, 0, "B+tree count T2"},
 })
--- MUST_WORK_TEST
-if (0 > 0)
- then
-    test:do_execsql_test(
-        "7.3",
-        [[
-           INSERT INTO t1(a,b) VALUES(1, 2);
-           INSERT INTO t1(a,b) VALUES(3, 4);
-
-           INSERT INTO t2(a,b) VALUES(1, 2);
-           INSERT INTO t2(a,b) VALUES(3, 4);
-           INSERT INTO t2(a,b) VALUES(5, 6);
-
-           ANALYZE;
-        ]])
-
-    test:do_eqp_test("7.4", "SELECT COUNT(*) FROM t1;", {
-       {0, 0, 0, "SCAN TABLE T1"}
-   })
-    test:do_eqp_test("7.5", "SELECT COUNT(*) FROM t2;", {
-       {0, 0, 0, "SCAN TABLE T2 USING COVERING INDEX I1"}
-   })
-    ---------------------------------------------------------------------------
-    --The following tests - eqp-8.* - test that queries that use the OP_Count
-    --optimization return something sensible with EQP.
-end
 test:drop_all_tables()
 test:do_execsql_test(
     "8.0",

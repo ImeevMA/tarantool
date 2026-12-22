@@ -794,48 +794,6 @@ test:do_execsql_test(
     })
 
 
--- MUST_WORK_TEST prepared statements
--- Test to see if it is possible to trick sql into reading past
--- the end of a blob when converting it to a number.
-if 0 > 0 then
--- Legacy from the original code. Must be replaced with analogue
--- functions from box.
-local sql_prepare = nil
-local sql_bind_blob = nil
-local sql_step = nil
-local sql_column_int = nil
-local STMT
-test:do_test(
-    "cast-3.32.1",
-    function()
-        local blob = 1234567890
-        STMT = sql_prepare("SELECT CAST(? AS NUMBER)", -1, "TAIL")
-        sql_bind_blob("-static", STMT, 1, blob, 5)
-        return sql_step(STMT)
-    end, {
-        -- <cast-3.32.1>
-        "sql_ROW"
-        -- </cast-3.32.1>
-    })
-
-test:do_test(
-    "cast-3.32.2",
-    function()
-        return sql_column_int(STMT, 0)
-    end, {
-        -- <cast-3.32.2>
-        12345
-        -- </cast-3.32.2>
-    })
-
-test:do_sql_finalize_test(
-    "cast-3.32.3",
-    STMT, {
-        -- <cast-3.32.3>
-        "sql_OK"
-        -- </cast-3.32.3>
-    })
-end
 
 test:do_test(
     "cast-4.1",

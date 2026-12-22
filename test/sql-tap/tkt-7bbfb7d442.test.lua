@@ -165,29 +165,6 @@ if (1 > 0)
                 FROM InventoryItem II;
         ]])
 
-    -- MUST_WORK_TEST triggers
-    if (0 > 0) then
-        test:do_execsql_test(
-            2.2,
-            [[
-                SELECT SKU, DeliveredQty FROM InventoryControl WHERE SKU=31
-            ]], {
-                -- <2.2>
-                31, "10"
-                -- </2.2>
-            })
-
-        test:do_execsql_test(
-            2.3,
-            [[
-                SELECT CASE WHEN DeliveredQty=10 THEN "TEST PASSED!" ELSE "TEST FAILED!" END
-                FROM InventoryControl WHERE SKU=31;
-            ]], {
-                -- <2.3>
-                "TEST PASSED!"
-                -- </2.3>
-            })
-    end
 
 end
 test:finish_test()

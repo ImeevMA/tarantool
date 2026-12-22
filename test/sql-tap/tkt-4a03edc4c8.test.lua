@@ -48,24 +48,5 @@ test:do_test(
 --   }
 -- } {ok}
 
--- this test stopped working after reordering indexes
--- I suppose it happened because order of constraint checking is changed and
--- 1) a INTEGER PRIMARY KEY ON CONFLICT REPLACE deleted record 1 1
--- 2) b UNIQUE ON CONFLICT FAIL failed
--- 3) transaction should be rolled back (and undelete 1 1) but transactions are not working
--- MUST_WORK_TEST WAITING FOR TRANSACTIONS #2140
-if (0 > 0) then
-test:do_test(
-    "tkt-4a03ed-1.3",
-    function()
-        return test:execsql [[
-            SELECT * FROM t1 ORDER BY a;
-        ]]
-    end, {
-        -- <tkt-4a03ed-1.3>
-        1, 1, 2, 2
-        -- </tkt-4a03ed-1.3>
-    })
-end
 test:finish_test()
 

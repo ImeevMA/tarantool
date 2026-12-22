@@ -209,28 +209,9 @@ test:plan(14)
 --   SELECT count(*) FROM t3 WHERE t3.b BETWEEN 5 AND 10;
 --   SELECT stat+0 FROM sql_stat1 WHERE idx='t3b';
 -- } {6 6}
--- Test case for ticket [2ea3e9fe6379fc3f6ce7e090ce483c1a3a80d6c9] from
--- 2014-04-13: Partial index causes assertion fault on UPDATE OR REPLACE.
---
--- MUST_WORK_TEST #2311 partial index
-if 0>0 then
-test:do_execsql_test(
-    "index6-6.0",
-    [[
-        CREATE TABLE t6(a,b, PRIMARY KEY (a,b));
-        CREATE INDEX t6b ON t6(b);
-        INSERT INTO t6(a,b) VALUES(123,456);
-        SELECT * FROM t6;
-    ]], {
-        -- <index6-6.0>
-        123, 456
-        -- </index6-6.0>
-    })
-else
-    test:execsql("CREATE TABLE t6(id INT PRIMARY KEY AUTOINCREMENT, a INT ,b INT);")
-    test:execsql("CREATE UNIQUE INDEX t6i1 ON t6(a, b);")
-    test:execsql("INSERT INTO t6(a,b) VALUES(123,456);")
-end
+test:execsql("CREATE TABLE t6(id INT PRIMARY KEY AUTOINCREMENT, a INT ,b INT);")
+test:execsql("CREATE UNIQUE INDEX t6i1 ON t6(a, b);")
+test:execsql("INSERT INTO t6(a,b) VALUES(123,456);")
 
 test:do_execsql_test(
     "index6-6.1",
@@ -349,40 +330,6 @@ test:do_execsql_test(
         -- </index6-8.2>
     })
 
--- MUST_WORK_TEST
-if (0 > 0)
- then
-    -- 2015-06-11.  Assertion fault found by AFL
-    --
-    test:do_execsql_test(
-        "index6-9.1",
-        [[
-            CREATE TABLE t9(a int, b int, c int);
-            CREATE INDEX t9ca ON t9(c,a);
-            INSERT INTO t9 VALUES(1,1,9),(10,2,35),(11,15,82),(20,19,5),(NULL,7,3);
-            UPDATE t9 SET b=c WHERE a in (10,12,20);
-            SELECT a,b,c,'|' FROM t9 ORDER BY a;
-        ]], {
-            -- <index6-9.1>
-            "", 7, 3, "|", 1, 1, 9, "|", 10, 35, 35, "|", 11, 15, 82, "|", 20, 5, 5, "|"
-            -- </index6-9.1>
-        })
-
-test:do_execsql_test(
-    "index6-9.2",
-    [[
-        --DROP TABLE t9;
-        CREATE TABLE t9(a int, b int, c int, PRIMARY KEY(a));
-        CREATE INDEX t9ca ON t9(c,a);
-        INSERT INTO t9 VALUES(1,1,9),(10,2,35),(11,15,82),(20,19,5);
-        UPDATE t9 SET b=c WHERE a in (10,12,20);
-        SELECT a,b,c,'|' FROM t9 ORDER BY a;
-    ]], {
-        -- <index6-9.2>
-        1, 1, 9, "|", 10, 35, 35, "|", 11, 15, 82, "|", 20, 5, 5, "|"
-        -- </index6-9.2>
-    })
-end
 -- AND-connected terms in the WHERE clause of a partial index
 --
 test:do_execsql_test(
@@ -444,18 +391,5 @@ test:do_execsql_test(
         -- </index6-10.3>
     })
 
--- MUST_WORK_TEST why did plan change?
-if 0>0 then
-test:do_execsql_test(
-    "index6-10.3eqp",
-    [[
-        EXPLAIN QUERY PLAN
-        SELECT e FROM t10 WHERE a=1 AND b=2 ORDER BY d DESC;
-    ]], {
-        -- <index6-10.3eqp>
-        "~/USING", "INDEX", "t10x/"
-        -- </index6-10.3eqp>
-    })
-end
 
 test:finish_test()

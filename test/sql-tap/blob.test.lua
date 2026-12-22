@@ -269,26 +269,6 @@ test:do_test(
 --   sql_finalize $STMT
 --   db2 close
 -- } {}
--- MUST_WORK_TEST
-if (0 > 0)
- then
-    test:do_test(
-        "blob-3.2",
-        function()
-            local blobs, blobs2
-            blobs = test:execsql "SELECT * FROM t1"
-            blobs2 = {  }
-            for _, b in ipairs(blobs) do
-                table.insert(blobs2,bin_to_hex(b))
-            end
-            return blobs2
-        end, {
-            -- <blob-3.2>
-            "CDEF12", "345678"
-            -- </blob-3.2>
-        })
-
-end
 
 
 test:finish_test()
